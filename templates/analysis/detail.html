@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Analysis — {{ job.name }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-white text-sm transition">← Back to Dashboard</a>
+</div>
+
+<div class="flex justify-between items-start mb-8">
+    <div>
+        <h1 class="text-3xl font-bold">{{ job.name }}</h1>
+        <p class="text-gray-400 mt-1">{{ job.created_at|date:"M d, Y H:i" }} &bull; {{ job.n_clusters }} clusters requested</p>
+    </div>
+    <span id="status-badge" class="text-sm px-4 py-2 rounded-full
+        {% if job.status == 'completed' %}bg-emerald-900 text-emerald-300
+        {% elif job.status == 'running' %}bg-yellow-900 text-yellow-300
+        {% elif job.status == 'failed' %}bg-red-900 text-red-300
+        {% else %}bg-gray-700 text-gray-300{% endif %}">
+        {{ job.status|capfirst }}
+    </span>
+</div>
+
+{% if job.status == 'pending' or job.status == 'running' %}
+<!-- HTMX polling for job status -->
+<div class="text-center py-20 bg-gray-900 border border-gray-800 rounded-xl"
+     hx-get="{% url 'job_status' job.id %}"
+     hx-trigger="every 3s"
+     hx-target="#status-badge"
+     hx-swap="outerHTML">
+    <div class="text-5xl mb-4 animate-pulse">🧬</div>
+    <h3 class="text-xl font-semibold mb-2">Analysis in progress...</h3>
+    <p class="text-gray-400">This may take a few moments. The page will update automatically.</p>
+</div>
+
+{% elif job.status == 'failed' %}
+<div class="bg-red-900 border border-red-700 rounded-xl p-6">
+    <h3 class="font-semibold text-red-300 mb-2">Analysis Failed</h3>
+    <p class="text-red-400 text-sm">{{ job.error_message }}</p>
+</div>
+
+{% elif job.status == 'completed' and result %}
+<!-- Results -->
+<div class="grid gap-6">
+
+    <!-- Summary cards -->
+    <div class="grid grid-cols-3 gap-4">
+        <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 text-center">
+            <p class="text-3xl font-bold text-emerald-400">{{ result.n_genes }}</p>
+            <p class="text-gray-400 text-sm mt-1">Genes Analyzed</p>
+        </div>
+        <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 text-center">
+            <p class="text-3xl font-bold text-emerald-400">{{ result.n_samples }}</p>
+            <p class="text-gray-400 text-sm mt-1">Samples</p>
+        </div>
+        <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 text-center">
+            <p class="text-3xl font-bold text-emerald-400">{{ job.n_clusters }}</p>
+            <p class="text-gray-400 text-sm mt-1">Clusters Found</p>
+        </div>
+    </div>
+
+    <!-- PCA Plot -->
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <h2 class="text-xl font-semibold mb-4">PCA — Sample Distribution</h2>
+        <div id="pca-plot"></div>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <h2 class="text-xl font-semibold mb-4">Gene Expression Heatmap</h2>
+        <div id="heatmap-plot"></div>
+    </div>
+
+    <!-- Cluster assignments table -->
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <h2 class="text-xl font-semibold mb-4">Cluster Assignments</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-gray-700">
+                        <th class="text-left py-2 px-4 text-gray-400">Sample</th>
+                        <th class="text-left py-2 px-4 text-gray-400">Cluster</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sample, cluster in result.cluster_assignments.items %}
+                    <tr class="border-b border-gray-800 hover:bg-gray-800 transition">
+                        <td class="py-2 px-4">{{ sample }}</td>
+                        <td class="py-2 px-4">
+                            <span class="bg-emerald-900 text-emerald-300 text-xs px-2 py-1 rounded-full">
+                                Cluster {{ cluster }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // PCA Plot
+    const pcaData = {{ pca_json|safe }};
+    Plotly.newPlot('pca-plot', pcaData.data, pcaData.layout, {responsive: true});
+
+    // Heatmap
+    const heatmapData = {{ heatmap_json|safe }};
+    Plotly.newPlot('heatmap-plot', heatmapData.data, heatmapData.layout, {responsive: true});
+</script>
+{% endif %}
+{% endblock %}

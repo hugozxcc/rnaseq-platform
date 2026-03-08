@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Upload Dataset{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold mb-2">Upload RNA-seq Dataset</h1>
+    <p class="text-gray-400 mb-8">Upload a gene expression matrix in CSV or TSV format. Rows should be genes, columns should be samples.</p>
+
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-8">
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Analysis Name</label>
+                <input type="text" name="name" placeholder="e.g. Lung Adenocarcinoma Study"
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500"
+                    required>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Gene Expression Matrix</label>
+                <input type="file" name="file" accept=".csv,.tsv"
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500"
+                    required>
+                <p class="text-gray-500 text-xs mt-1">CSV or TSV file. First column = gene names, remaining columns = samples.</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Number of Clusters</label>
+                <select name="n_clusters" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500">
+                    <option value="2">2 clusters</option>
+                    <option value="3" selected>3 clusters</option>
+                    <option value="4">4 clusters</option>
+                    <option value="5">5 clusters</option>
+                </select>
+            </div>
+
+            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-lg font-medium transition">
+                Upload & Analyze
+            </button>
+        </form>
+    </div>
+
+    <!-- Format guide -->
+    <div class="mt-6 bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <h3 class="font-semibold mb-3 text-gray-300">📋 Expected File Format</h3>
+        <div class="bg-gray-800 rounded-lg p-4 font-mono text-sm text-gray-300 overflow-x-auto">
+            <p>gene_id,sample_1,sample_2,sample_3</p>
+            <p>BRCA1,5.2,3.1,8.4</p>
+            <p>TP53,2.3,9.1,1.2</p>
+            <p>EGFR,7.8,4.5,6.3</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

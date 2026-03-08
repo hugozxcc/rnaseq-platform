@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}RNAseq Platform — Home{% endblock %}
+
+{% block content %}
+<div class="text-center py-20">
+    <div class="text-6xl mb-6">🧬</div>
+    <h1 class="text-5xl font-bold mb-4 text-white">
+        RNA-seq Analysis <span class="text-emerald-400">Platform</span>
+    </h1>
+    <p class="text-gray-400 text-xl max-w-2xl mx-auto mb-10">
+        Upload your gene expression matrix and discover molecular subtypes through
+        hierarchical clustering, PCA, and interactive visualizations.
+    </p>
+    <div class="flex gap-4 justify-center">
+        <a href="{% url 'register' %}" class="bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-3 rounded-lg text-lg font-medium transition">
+            Get Started Free
+        </a>
+        <a href="{% url 'login' %}" class="border border-gray-700 hover:border-gray-500 text-gray-300 px-8 py-3 rounded-lg text-lg font-medium transition">
+            Login
+        </a>
+    </div>
+</div>
+
+<!-- Features -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-20">
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <div class="text-3xl mb-3">📊</div>
+        <h3 class="text-lg font-semibold mb-2">Hierarchical Clustering</h3>
+        <p class="text-gray-400 text-sm">Discover molecular subtypes using Ward linkage clustering on your RNA-seq expression data.</p>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <div class="text-3xl mb-3">🔬</div>
+        <h3 class="text-lg font-semibold mb-2">PCA Visualization</h3>
+        <p class="text-gray-400 text-sm">Reduce dimensionality and visualize sample relationships in an interactive scatter plot.</p>
+    </div>
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+        <div class="text-3xl mb-3">🗺️</div>
+        <h3 class="text-lg font-semibold mb-2">Interactive Heatmap</h3>
+        <p class="text-gray-400 text-sm">Explore gene expression patterns across samples with a fully interactive heatmap.</p>
+    </div>
+</div>
+{% endblock %}

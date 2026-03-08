@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto">
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-8">
+        <h2 class="text-2xl font-bold mb-6 text-center">Welcome Back</h2>
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Username</label>
+                <input type="text" name="username" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-1">Password</label>
+                <input type="password" name="password" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            {% if form.errors %}
+                <p class="text-red-400 text-sm">Invalid username or password.</p>
+            {% endif %}
+            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-2 rounded-lg font-medium transition">
+                Login
+            </button>
+        </form>
+        <p class="text-center text-gray-400 text-sm mt-4">
+            Don't have an account? <a href="{% url 'register' %}" class="text-emerald-400 hover:underline">Register</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
